@@ -10,7 +10,7 @@ export const Footer: React.FC = () => {
     <footer className="bg-slate-900 text-slate-300 border-t border-slate-800 mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-          <div className="md:col-span-5 space-y-4">
+          <div className="md:col-span-4 space-y-4">
             <Link to="/" aria-label="PNGbin">
               <BrandLogo light />
             </Link>
@@ -19,12 +19,17 @@ export const Footer: React.FC = () => {
             </p>
           </div>
 
-          <div className="md:col-span-3 space-y-3">
+          <div className="md:col-span-2 space-y-3">
             <h3 className="font-display text-sm font-semibold text-white">Explore PNGs</h3>
             <ul className="space-y-2 text-sm text-slate-400">
               <li>
                 <Link to="/all" className="hover:text-white transition-colors">
                   All PNG Images
+                </Link>
+              </li>
+              <li>
+                <Link to="/categories" className="hover:text-white transition-colors">
+                  PNG Categories
                 </Link>
               </li>
               <li>
@@ -40,16 +45,6 @@ export const Footer: React.FC = () => {
               <li>
                 <Link to="/vectors" className="hover:text-white transition-colors">
                   CDR &amp; Vector Files
-                </Link>
-              </li>
-              <li>
-                <Link to="/tools" className="hover:text-white transition-colors">
-                  Free Image Tools
-                </Link>
-              </li>
-              <li>
-                <Link to="/text-studio" className="hover:text-white transition-colors">
-                  Text &amp; Gold-Foil Studio
                 </Link>
               </li>
               <li>
@@ -69,9 +64,45 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          <div className="md:col-span-4 space-y-3">
+          <div className="md:col-span-3 space-y-3">
+            <h3 className="font-display text-sm font-semibold text-white">Online Tools</h3>
+            <ul className="space-y-2 text-sm text-slate-400">
+              <li>
+                <Link to="/text-studio" className="hover:text-white transition-colors">
+                  Text &amp; Gold-Foil PNG Studio
+                </Link>
+              </li>
+              <li>
+                <Link to="/tools/background-remover" className="hover:text-white transition-colors">
+                  Background Remover
+                </Link>
+              </li>
+              <li>
+                <Link to="/tools/png-to-vector" className="hover:text-white transition-colors">
+                  PNG to Vector (SVG / EPS)
+                </Link>
+              </li>
+              <li>
+                <Link to="/tools/image-upscaler" className="hover:text-white transition-colors">
+                  Image Upscaler
+                </Link>
+              </li>
+              <li>
+                <Link to="/tools/image-compressor" className="hover:text-white transition-colors">
+                  Image Compressor
+                </Link>
+              </li>
+              <li>
+                <Link to="/tools" className="hover:text-white transition-colors">
+                  All Browser Tools
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="md:col-span-3 space-y-3">
             <h3 className="font-display text-sm font-semibold text-white">Legal &amp; Policies</h3>
-            <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-slate-400">
+            <ul className="grid grid-cols-2 md:grid-cols-1 gap-x-6 gap-y-2 text-sm text-slate-400">
               <li>
                 <Link to="/about" className="hover:text-white transition-colors">
                   About Us
