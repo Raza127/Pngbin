@@ -25,6 +25,22 @@ export const AdminLoginPage: React.FC = () => {
     return <Navigate to="/admin" replace />;
   }
 
+  const formatAuthError = (err: unknown): string => {
+    const code = (err as { code?: string })?.code || '';
+    if (code === 'auth/unauthorized-domain') {
+      const host = typeof window !== 'undefined' ? window.location.hostname : 'your domain';
+      return `Domain "${host}" is not authorized in Firebase Auth yet. Open Firebase Console → Authentication → Settings → Authorized domains and add "${host}" (plus pngbin.com and www.pngbin.com).`;
+    }
+    if (code === 'auth/operation-not-allowed') {
+      setProviderDisabledHint(true);
+      return 'Email/Password sign-in is not yet enabled in your Firebase Authentication Console. You can enable it under Authentication -> Sign-in method -> Email/Password, or sign in immediately with Google below.';
+    }
+    if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+      return 'Invalid email or password.';
+    }
+    return err instanceof Error ? err.message : 'Sign-in failed.';
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -33,17 +49,7 @@ export const AdminLoginPage: React.FC = () => {
     try {
       await signInWithEmail(email, password);
     } catch (err: unknown) {
-      const code = (err as { code?: string })?.code || '';
-      if (code === 'auth/operation-not-allowed') {
-        setProviderDisabledHint(true);
-        setError(
-          'Email/Password sign-in is not yet enabled in your Firebase Authentication Console. You can enable it under Authentication -> Sign-in method -> Email/Password, or sign in immediately with Google below.'
-        );
-      } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
-        setError('Invalid email or password.');
-      } else {
-        setError(err instanceof Error ? err.message : 'Sign-in failed.');
-      }
+      setError(formatAuthError(err));
     } finally {
       setSubmitting(false);
     }
@@ -56,7 +62,7 @@ export const AdminLoginPage: React.FC = () => {
     try {
       await signInWithGoogle();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Google sign-in failed.');
+      setError(formatAuthError(err));
     } finally {
       setSubmitting(false);
     }
