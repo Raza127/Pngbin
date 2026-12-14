@@ -304,30 +304,46 @@ async function ensureOgCoverImage(): Promise<string> {
   return ogPath;
 }
 
+async function warmStarterAssets(): Promise<void> {
+  try {
+    await ensureOgCoverImage();
+    const starter = await ensureStarterAssets();
+
+    for (const cat of starter.categories) {
+      dynamicCategorySlugs.add(cat.slug);
+    }
+    for (const img of starter.images) {
+      dynamicSitemapEntries.set(img.slug, {
+        slug: img.slug,
+        categorySlug: img.categorySlug,
+        title: img.title,
+        description: img.description,
+        imagePath: img.imagePath,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    for (const vec of starter.vectors) {
+      dynamicVectorEntries.set(vec.slug, {
+        slug: vec.slug,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  } catch (err) {
+    console.error('Background starter asset warmup failed:', err);
+  }
+}
+
+let warmupPromise: Promise<void> | null = null;
+function ensureWarmStarterAssets(): Promise<void> {
+  if (!warmupPromise) {
+    warmupPromise = warmStarterAssets();
+  }
+  return warmupPromise;
+}
+
 async function startServer() {
   ensureStorageDirs();
-  await ensureOgCoverImage();
-  const starter = await ensureStarterAssets();
-
-  for (const cat of starter.categories) {
-    dynamicCategorySlugs.add(cat.slug);
-  }
-  for (const img of starter.images) {
-    dynamicSitemapEntries.set(img.slug, {
-      slug: img.slug,
-      categorySlug: img.categorySlug,
-      title: img.title,
-      description: img.description,
-      imagePath: img.imagePath,
-      updatedAt: new Date().toISOString(),
-    });
-  }
-  for (const vec of starter.vectors) {
-    dynamicVectorEntries.set(vec.slug, {
-      slug: vec.slug,
-      updatedAt: new Date().toISOString(),
-    });
-  }
+  void ensureWarmStarterAssets();
 
   const app = express();
   app.set('trust proxy', 1);
@@ -681,6 +697,7 @@ async function startServer() {
   });
 
   app.get('/sitemap.xml', async (req, res) => {
+    await ensureWarmStarterAssets();
     await hydrateSitemapFromFirestore();
     const origin = getOrigin(req);
     const staticRoutes = [
@@ -735,6 +752,7 @@ async function startServer() {
   });
 
   app.get('/image-sitemap.xml', async (req, res) => {
+    await ensureWarmStarterAssets();
     await hydrateSitemapFromFirestore();
     const origin = getOrigin(req);
     const items: string[] = [];
@@ -758,14 +776,146 @@ async function startServer() {
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        ...(process.env.DISABLE_HMR === 'true' ? { hmr: false } : {}),
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    const distIndexPath = path.join(distDir, 'index.html');
+    const cachedIndexHtml = fs.existsSync(distIndexPath)
+      ? fs.readFileSync(distIndexPath, 'utf8')
+      : '';
+
+    const ROUTE_SEO_META: Record<string, { title: string; description: string }> = {
+      '/text-studio': {
+        title: 'Text & Gold-Foil PNG Studio (Hindi, Arabic & English) | PNGbin',
+        description:
+          'Create Hindi, Arabic & English 24K Gold Foil, Rose Gold, 3D Bevel, Neon & Islamic Arch transparent PNGs and CorelDRAW-ready vector SVGs in 30 seconds.',
+      },
+      '/tools/text-foil-maker': {
+        title: 'Text & Gold-Foil PNG Studio (Hindi, Arabic & English) | PNGbin',
+        description:
+          'Create Hindi, Arabic & English 24K Gold Foil, Rose Gold, 3D Bevel, Neon & Islamic Arch transparent PNGs and CorelDRAW-ready vector SVGs in 30 seconds.',
+      },
+      '/tools': {
+        title: 'Free Online Image Tools – Background Remover, Upscaler & Converter | PNGbin',
+        description:
+          'Remove backgrounds, trace PNG to SVG/EPS vector, upscale resolution, crop, split grids, compress, and convert WebP/PNG/AVIF directly inside your browser.',
+      },
+      '/tools/background-remover': {
+        title: 'Image Background Remover – Free Online Transparent PNG Tool | PNGbin',
+        description:
+          'Remove solid backgrounds from images automatically inside your browser for free with crisp transparent alpha edges and instant PNG download.',
+      },
+      '/tools/png-to-vector': {
+        title: 'PNG to Vector (SVG / EPS) – Free Online Image Vectorizer | PNGbin',
+        description:
+          'Convert transparent PNG logos, calligraphy, and graphics into clean scalable SVG or CorelDRAW-ready EPS vector files right in your browser.',
+      },
+      '/tools/image-upscaler': {
+        title: 'Image Enhancer & Upscaler – Increase PNG Resolution Free | PNGbin',
+        description:
+          'Upscale and sharpen low-resolution PNG graphics 2x or 4x in your browser while preserving crisp transparent edges.',
+      },
+      '/tools/image-compressor': {
+        title: 'PNG & Image Compressor – Reduce File Size Online Free | PNGbin',
+        description:
+          'Compress PNG, WebP, and JPG images inside your browser to shrink file sizes fast without sacrificing visual clarity.',
+      },
+      '/tools/image-resizer': {
+        title: 'Online Image Resizer – Resize PNGs by Pixels or Ratio | PNGbin',
+        description:
+          'Resize transparent PNG images to exact pixel dimensions or aspect ratios instantly inside your browser on PNGbin.com.',
+      },
+      '/tools/image-cropper': {
+        title: 'Online PNG & Image Cropper – Exact Ratio & Custom Crop | PNGbin',
+        description:
+          'Crop transparent PNG images cleanly to 1:1, 16:9, or custom dimensions in your browser with full alpha transparency preserved.',
+      },
+      '/vectors': {
+        title: 'Free CorelDRAW (.CDR), AI, EPS & SVG Vector Templates | PNGbin',
+        description:
+          'Download free editable CorelDRAW (.cdr), Adobe Illustrator (.ai), EPS, and SVG vector graphics for flex banners, invitations, and print design.',
+      },
+      '/all': {
+        title: 'Browse All Free Transparent PNG Images | PNGbin',
+        description:
+          'Explore thousands of high-resolution 32-bit transparent PNG cutouts with lossless downloads and zero watermarks on PNGbin.com.',
+      },
+      '/categories': {
+        title: 'PNG Categories – Islamic, Gold Foil, Festivals, Logos & More | PNGbin',
+        description:
+          'Browse curated transparent PNG categories including Islamic calligraphy, golden frames, ribbons, wedding motifs, badges, and print elements.',
+      },
+      '/latest': {
+        title: 'Latest Transparent PNG Images – Fresh Daily Uploads | PNGbin',
+        description:
+          'Discover the newest transparent PNG cutouts and vector graphics added to PNGbin.com for graphic and flex designers.',
+      },
+      '/popular': {
+        title: 'Most Popular Transparent PNG Downloads | PNGbin',
+        description:
+          'Download the top trending transparent PNG images, gold borders, and design elements trusted by designers worldwide.',
+      },
+      '/request': {
+        title: 'Request a Custom PNG or CorelDRAW (.CDR) Design | PNGbin',
+        description:
+          'Submit or upvote requests for custom transparent PNG cutouts and CorelDRAW vector templates on PNGbin.com.',
+      },
+    };
+
+    const injectRouteMeta = (html: string, reqPath: string, origin: string): string => {
+      const normalized = reqPath === '/' ? '/' : reqPath.replace(/\/+$/, '');
+      const canonicalUrl = normalized === '/' ? `${origin}/` : `${origin}${normalized}`;
+      const routeMeta = ROUTE_SEO_META[normalized];
+
+      let out = html
+        .replace(
+          /<link rel="canonical" href="[^"]*"\s*\/?>/i,
+          `<link rel="canonical" href="${escapeXml(canonicalUrl)}" />`
+        )
+        .replace(
+          /<meta property="og:url" content="[^"]*"\s*\/?>/i,
+          `<meta property="og:url" content="${escapeXml(canonicalUrl)}" />`
+        );
+
+      if (routeMeta) {
+        const safeTitle = escapeXml(routeMeta.title);
+        const safeDesc = escapeXml(routeMeta.description);
+        out = out
+          .replace(/<title>[\s\S]*?<\/title>/i, `<title>${safeTitle}</title>`)
+          .replace(
+            /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="description" content="${safeDesc}" />`
+          )
+          .replace(
+            /<meta property="og:title" content="[^"]*"\s*\/?>/i,
+            `<meta property="og:title" content="${safeTitle}" />`
+          )
+          .replace(
+            /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta property="og:description" content="${safeDesc}" />`
+          )
+          .replace(
+            /<meta name="twitter:title" content="[^"]*"\s*\/?>/i,
+            `<meta name="twitter:title" content="${safeTitle}" />`
+          )
+          .replace(
+            /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i,
+            `<meta name="twitter:description" content="${safeDesc}" />`
+          );
+      }
+
+      return out;
+    };
+
     app.use(
       express.static(distDir, {
+        index: false,
         maxAge: '1y',
         immutable: true,
         setHeaders: (res, filePath) => {
@@ -775,9 +925,13 @@ async function startServer() {
         },
       })
     );
-    app.get('*', (_req, res) => {
+    app.get('*', (req, res) => {
       res.setHeader('Cache-Control', 'no-cache');
-      res.sendFile(path.join(distDir, 'index.html'));
+      if (!cachedIndexHtml) {
+        return res.sendFile(distIndexPath);
+      }
+      const origin = getOrigin(req);
+      return res.type('text/html').send(injectRouteMeta(cachedIndexHtml, req.path, origin));
     });
   }
 
