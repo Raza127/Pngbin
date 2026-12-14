@@ -86,21 +86,72 @@ export const HomePage: React.FC = () => {
     '@graph': [
       {
         '@type': 'Organization',
+        '@id': `${origin}/#organization`,
         name: 'PNGbin',
-        url: origin,
-        logo: `${origin}/favicon.svg`,
-        description: 'Free Transparent PNG Images for Everyone',
+        url: `${origin}/`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${origin}/icon-512.png`,
+          width: 512,
+          height: 512,
+        },
+        description: 'Free Transparent PNG Images & Online Design Tools',
       },
       {
         '@type': 'WebSite',
+        '@id': `${origin}/#website`,
         name: 'PNGbin',
-        url: origin,
-        description: 'Download free high-quality transparent PNG images and free browser image editing tools.',
+        alternateName: ['PNGbin.com', 'pngbin'],
+        url: `${origin}/`,
+        description:
+          'Download free high-quality transparent PNG images, CDR vector templates, and free browser image editing tools.',
         potentialAction: {
           '@type': 'SearchAction',
           target: `${origin}/search?q={search_term_string}`,
           'query-input': 'required name=search_term_string',
         },
+      },
+      {
+        '@type': 'ItemList',
+        name: 'PNGbin Core Tools & Collections',
+        itemListElement: [
+          {
+            '@type': 'SiteNavigationElement',
+            position: 1,
+            name: 'Text & Gold-Foil PNG Studio',
+            url: `${origin}/text-studio`,
+          },
+          {
+            '@type': 'SiteNavigationElement',
+            position: 2,
+            name: 'Image Background Remover',
+            url: `${origin}/tools/background-remover`,
+          },
+          {
+            '@type': 'SiteNavigationElement',
+            position: 3,
+            name: 'PNG to Vector (SVG / EPS)',
+            url: `${origin}/tools/png-to-vector`,
+          },
+          {
+            '@type': 'SiteNavigationElement',
+            position: 4,
+            name: 'Image Enhancer & Upscaler',
+            url: `${origin}/tools/image-upscaler`,
+          },
+          {
+            '@type': 'SiteNavigationElement',
+            position: 5,
+            name: 'CDR & Vector Templates',
+            url: `${origin}/vectors`,
+          },
+          {
+            '@type': 'SiteNavigationElement',
+            position: 6,
+            name: 'Browse All Transparent PNGs',
+            url: `${origin}/all`,
+          },
+        ],
       },
     ],
   };
@@ -108,10 +159,10 @@ export const HomePage: React.FC = () => {
   return (
     <div>
       <SeoHead
-        title="PNGbin – Free Transparent PNG Images for Everyone"
-        description="Download free high-quality transparent PNG images and edit, resize, crop, compress, or convert PNGs directly in your browser on PNGbin.com."
+        title="PNGbin – Free Transparent PNG Images & Online Design Tools"
+        description="Download free high-quality transparent PNG images, CDR vector files, and use free browser tools like Text & Gold-Foil PNG Studio, Background Remover, and PNG to Vector on PNGbin.com."
         canonicalPath="/"
-        keywords="transparent png, free png images, png download, pngbin, transparent background png, online png tools"
+        keywords="transparent png, free png images, png download, pngbin, transparent background png, online png tools, gold foil text png, background remover"
         jsonLd={jsonLd}
       />
 
