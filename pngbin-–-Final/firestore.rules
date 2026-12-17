@@ -21,7 +21,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
     function isRootOwner() {
-      return isVerified() && request.auth.token.email == 'islamicpngworld@gmail.com';
+      return isVerified() && request.auth.token.email.lower() == 'islamicpngworld@gmail.com';
     }
     function adminDocExists() {
       return exists(/databases/$(database)/documents/admins/$(request.auth.uid));
@@ -77,7 +77,7 @@ service cloud.firestore {
         ])
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
         && isValidSlug(data.slug)
-        && (!('description' in data) || (data.description is string && data.description.size() <= 2000))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 4000))
         && data.imagePath is string && data.imagePath.size() >= 1 && data.imagePath.size() <= 300
         && data.thumbnailPath is string && data.thumbnailPath.size() >= 1 && data.thumbnailPath.size() <= 300
         && isValidId(data.categoryId)
@@ -88,9 +88,9 @@ service cloud.firestore {
         && data.height is number && data.height > 0 && data.height <= 30000
         && data.fileSize is number && data.fileSize > 0 && data.fileSize <= 104857600
         && data.fileType is string && data.fileType.size() >= 1 && data.fileType.size() <= 40
-        && (!('altText' in data) || (data.altText is string && data.altText.size() <= 200))
-        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 120))
-        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 320))
+        && (!('altText' in data) || (data.altText is string && data.altText.size() <= 350))
+        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 160))
+        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 400))
         && data.status in ['published', 'draft', 'scheduled']
         && (!('scheduledAt' in data) || data.scheduledAt == null || data.scheduledAt is timestamp)
         && data.isFeatured is bool
@@ -113,7 +113,7 @@ service cloud.firestore {
         ])
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
         && isValidSlug(data.slug)
-        && (!('description' in data) || (data.description is string && data.description.size() <= 2000))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 4000))
         && data.format in ['CDR', 'AI', 'EPS', 'SVG', 'PDF', 'ZIP']
         && data.filePath is string && data.filePath.size() >= 1 && data.filePath.size() <= 300
         && data.previewPath is string && data.previewPath.size() >= 1 && data.previewPath.size() <= 300
@@ -124,8 +124,8 @@ service cloud.firestore {
         && data.tags is list && data.tags.size() <= 20 && (data.tags.size() == 0 || data.tags[0] is string)
         && data.fileSize is number && data.fileSize > 0 && data.fileSize <= 104857600
         && (!('softwareNote' in data) || (data.softwareNote is string && data.softwareNote.size() <= 120))
-        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 120))
-        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 320))
+        && (!('seoTitle' in data) || (data.seoTitle is string && data.seoTitle.size() <= 160))
+        && (!('seoDescription' in data) || (data.seoDescription is string && data.seoDescription.size() <= 400))
         && data.status in ['published', 'draft', 'scheduled']
         && data.downloads is number && data.downloads >= 0
         && data.uploadedBy is string && data.uploadedBy.size() >= 1 && data.uploadedBy.size() <= 128
