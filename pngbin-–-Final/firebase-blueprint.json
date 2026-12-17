@@ -102,7 +102,7 @@
         },
         "description": {
           "type": "string",
-          "maxLength": 2000
+          "maxLength": 4000
         },
         "imagePath": {
           "type": "string",
@@ -150,15 +150,15 @@
         },
         "altText": {
           "type": "string",
-          "maxLength": 200
+          "maxLength": 350
         },
         "seoTitle": {
           "type": "string",
-          "maxLength": 120
+          "maxLength": 160
         },
         "seoDescription": {
           "type": "string",
-          "maxLength": 320
+          "maxLength": 400
         },
         "status": {
           "type": "string",
@@ -227,7 +227,7 @@
         },
         "description": {
           "type": "string",
-          "maxLength": 2000
+          "maxLength": 4000
         },
         "format": {
           "type": "string",
@@ -278,11 +278,11 @@
         },
         "seoTitle": {
           "type": "string",
-          "maxLength": 120
+          "maxLength": 160
         },
         "seoDescription": {
           "type": "string",
-          "maxLength": 320
+          "maxLength": 400
         },
         "status": {
           "type": "string",
